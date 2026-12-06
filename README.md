@@ -53,7 +53,7 @@ composer format    # apply PHP-CS-Fixer fixes
 
 Tests cover the services against an in-memory SQLite database: reservation validation and overlap detection, per-group and per-user scoping, cascading deletes, PHPAuth registration/login/logout, date validation and HTML escaping. Templates in `Views/` and `Partials/` are only syntax-checked (`php -l`) in CI.
 
-CI (`.github/workflows/ci.yml`) runs `composer install`, lint and tests on PHP 8.4 for pushes and pull requests to `master`.
+CI (`.github/workflows/ci.yml`) runs `composer install`, lint and tests on PHP 8.4 for pushes and pull requests to `main`.
 
 ## Notes
 
