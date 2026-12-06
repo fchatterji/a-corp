@@ -3,8 +3,9 @@
 class MembershipControler
 {
     /* Handle requests that concern memberships */
-    public $membershipService;
-    public $authService;
+
+    private MembershipService $membershipService;
+    private AuthService $authService;
 
     public function __construct()
     {
@@ -12,13 +13,10 @@ class MembershipControler
         $this->authService = new AuthService();
     }
 
-    public function getMembershipList($organismId)
+    public function getMembershipList(int $organismId): void
     {
         $userName = $this->authService->getUserName();
-
         $membershipList = $this->membershipService->getMembershipListByOrganism($organismId);
-
-        include("Views/MembershipView.php");
+        include 'Views/MembershipView.php';
     }
-
 }

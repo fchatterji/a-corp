@@ -2,20 +2,21 @@
 
 class LoginGuardControler
 {
-    /* prevents acess to pages if the user is not logged in */
-    public $service;
+    /* prevents access to pages if the user is not logged in */
+
+    private AuthService $authService;
 
     public function __construct()
     {
-        $this->service = new AuthService();
+        $this->authService = new AuthService();
     }
 
-    public function preventAccessIfNotLoggedIn()
+    public function preventAccessIfNotLoggedIn(): void
     {
-        /* if the user is not logged in, redirect him to 403 page */
-        if (!$this->service->isLogged()) {
-            header('HTTP/1.0 403 Forbidden');
-            include "Views/403NotLoggedInView.php";
+        /* if the user is not logged in, show the 403 page */
+        if (!$this->authService->isLogged()) {
+            http_response_code(403);
+            include 'Views/403NotLoggedInView.php';
             exit();
         }
     }

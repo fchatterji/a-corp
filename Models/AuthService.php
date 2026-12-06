@@ -1,160 +1,147 @@
 <?php
 
+use PHPAuth\Auth;
+use PHPAuth\Config;
+
 class AuthService
 {
     /* Authentication service
 
-    Note: the authentication service is in part a wrapper around the php auth
-    class, which contains all the logic and code. It is used here to
-    provide a consistent interface and to facilitate eventual changes of
-    auth system.
-
-    The method comments are copied directly from the phpauth wiki.
+    A thin wrapper around PHPAuth, to keep a consistent interface and make
+    it easier to change the auth system later.
     */
 
-    public $auth;
-    public $connection;
-    public $config;
+    private PDO $connection;
+    private Auth $auth;
 
-    public function __construct()
+    /**
+     * @param array<string, mixed> $overrides PHPAuth settings to change (used by tests)
+     */
+    public function __construct(?PDO $connection = null, array $overrides = [])
     {
-        $this->connection = Connexion::init();
-        $this->config = new PHPAuth\Config($this->connection);
-        $this->auth = new PHPAuth\Auth($this->connection, $this->config, "fr_FR");
+        $this->connection = $connection ?? Connexion::init();
+        $config = new Config(
+            $this->connection,
+            array_merge(self::defaultConfig(), $overrides),
+            Config::CONFIG_TYPE_ARRAY,
+            'fr_FR',
+        );
+        $this->auth = new Auth($this->connection, $config);
     }
 
-    public function isLogged()
+    /**
+     * PHPAuth settings. Secrets and deployment-specific values come from the environment.
+     *
+     * @return array<string, mixed>
+     */
+    public static function defaultConfig(): array
     {
-        /* Check if user is logged
+        return [
+            'site_name' => 'A-corp',
+            'site_url' => env('APP_URL', 'http://localhost:8000'),
+            'site_email' => env('MAIL_FROM', 'no-reply@example.com'),
+            'site_key' => env('AUTH_SITE_KEY', 'change-me-in-dot-env'),
+            'site_timezone' => env('APP_TIMEZONE', 'Europe/Paris'),
+            'site_language' => 'fr_FR',
+            'site_activation_page' => 'activate',
+            'site_password_reset_page' => 'reset',
+            'translation_source' => 'php',
+            'bcrypt_cost' => 10,
+            'attack_mitigation_time' => '+30 minutes',
+            'attempts_before_verify' => 5,
+            'attempts_before_ban' => 30,
+            'cookie_name' => 'authID',
+            'cookie_path' => '/',
+            'cookie_domain' => null,
+            'cookie_secure' => env('COOKIE_SECURE', '0') === '1',
+            'cookie_http' => true,
+            'cookie_samesite' => 'Lax',
+            'cookie_forget' => '+120 minutes',
+            'cookie_remember' => '+1 month',
+            'cookie_renew' => '+5 minutes',
+            'allow_concurrent_sessions' => false,
+            'uses_session' => false,
+            'emailmessage_suppress_activation' => 1,
+            'emailmessage_suppress_reset' => 1,
+            'request_key_expiration' => '+10 minutes',
+            'verify_email_min_length' => 5,
+            'verify_email_max_length' => 100,
+            'verify_password_min_length' => 8,
+            'smtp' => 0,
+            'table_attempts' => 'attempts',
+            'table_requests' => 'requests',
+            'table_sessions' => 'sessions',
+            'table_users' => 'users',
+            'table_emails_banned' => 'emails_banned',
+            'table_translations' => '',
+        ];
+    }
 
-        Returns:
-
-            (boolean)
-        */
+    public function isLogged(): bool
+    {
         return $this->auth->isLogged();
     }
 
-    public function isAdmin()
+    /**
+     * Authenticate a user. PHPAuth sets the session cookie itself.
+     *
+     * @return array{error: bool, message: string}
+     */
+    public function login(string $email, string $password, bool $remember): array
     {
-        $userId = $this->getUserId();
-        if ($userId == -1) {
-            //return "false";
-            return "true";
-        }
-        $stmt = $this->connection->prepare("SELECT isadmin FROM users WHERE id=:id");
-        $stmt->bindParam(':id', $userId);
-        $stmt->execute();
+        $result = $this->auth->login($email, $password, $remember ? 1 : 0);
 
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $result = $stmt->fetch();
-
-        return $result["isadmin"];
+        return ['error' => (bool) $result['error'], 'message' => self::plainText($result['message'])];
     }
 
-    public function login()
+    /**
+     * Terminate the current session.
+     */
+    public function logout(): bool
     {
-        /* Authenticates a user with the system.
-
-        Parameters:
-
-            $email (string): User's email address
-            $password (string): User's password
-            $remember (boolean): Remember me checkbox value (temporary or permanent session)
-
-        Returns:
-
-            $return (array)
-                error (boolean): Informs whether an error was encountered or not
-                message (string): User-friendly error / success message
-                hash (string): The session hash to be stored in the session cookie
-                expire (int): Timestamp of session expiry time
-        */
-        $email = $_POST['email'];
-        $password = $_POST['password'];
-        $remember = isset($_POST['remember']) ? true: false;
-
-        return $this->auth->login($email, $password, $remember);
+        return $this->auth->logout($this->auth->getCurrentSessionHash());
     }
 
-    public function logout($hash)
+    /**
+     * Register a new, already active, user account.
+     *
+     * @return array{error: bool, message: string}
+     */
+    public function register(string $email, string $password, string $repeatPassword): array
     {
-        /* Terminates a given session
+        $result = $this->auth->register($email, $password, $repeatPassword);
 
-        Parameters:
-
-            $hash (string): User's session hash
-
-        Returns:
-
-            (boolean)
-        */
-        return $this->auth->logout($hash);
+        return ['error' => (bool) $result['error'], 'message' => self::plainText($result['message'])];
     }
 
-    public function register()
+    /**
+     * Id of the logged-in user, or 0 when nobody is logged in.
+     */
+    public function getUserId(): int
     {
-        /* Handles the registration of a new user.
-
-        Parameters:
-
-            $email (string): User's email address
-            $password (string): User's password
-            $repeatpassword (string): User's password confirmation
-
-        Returns:
-
-            $return (array)
-                error (boolean): Informs whether an error was encountered or not
-                message (string): User-friendly error / success message
-        */
-        $email = $_POST['email'];
-        $password = $_POST['password'];
-        $repeatPassword = $_POST['repeatPassword'];
-
-        return $this->auth->register($email, $password, $repeatPassword);
+        return $this->isLogged() ? $this->auth->getCurrentUID() : 0;
     }
 
-    public function getUserId()
+    /**
+     * Display name of the logged-in user (username, or e-mail when unset).
+     *
+     * @return array{username: string}
+     */
+    public function getUserName(): array
     {
-        /* Retrieves the UID associated with a given session hash
+        $stmt = $this->connection->prepare('SELECT COALESCE(username, email) AS username FROM users WHERE id = :id');
+        $stmt->execute([':id' => $this->getUserId()]);
+        $username = $stmt->fetchColumn();
 
-        Parameters:
-
-        Returns:
-
-            $uid (int): User's ID
-        */
-        if (isset($_COOKIE[$this->config->cookie_name])) {
-            $hash = $_COOKIE[$this->config->cookie_name];
-            return $this->auth->getSessionUID($hash);
-        } else {
-            return -1;
-        }
+        return ['username' => $username === false ? '' : (string) $username];
     }
 
-    public function getUserName()
+    /**
+     * PHPAuth messages contain HTML entities; turn them into plain text
+     * so that they can be escaped once when displayed.
+     */
+    private static function plainText(string $message): string
     {
-        /* Retrieves the username associated with a given user id
-
-        Returns:
-
-            $username: user's username
-        */
-
-        $id = $this->getUserId();
-
-        $stmt = $this->connection->prepare("
-            SELECT username
-            FROM users
-            WHERE users.id = :id
-            ");
-
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $username = $stmt->fetch();
-
-        return $username;
+        return html_entity_decode($message, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 }

@@ -2,104 +2,93 @@
 
 class SalleService
 {
-    /* Service for salle entities */
+    /* Service for salle (meeting room) entities */
 
-    public $connection;
+    private PDO $connection;
 
-    public function __construct()
+    public function __construct(?PDO $connection = null)
     {
-        $this->connection = Connexion::init();
+        $this->connection = $connection ?? Connexion::init();
     }
 
-    public function getSalleList($organismId)
+    /**
+     * Rooms of an organism, sorted by name.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getSalleList(int $organismId): array
     {
-        /* get all salles */
-        $stmt = $this->connection->prepare("
-            SELECT * FROM salle
-            WHERE organismId = :organismId
-            ORDER BY salle.name
-            ");
-
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-
-        $result = $stmt->fetchall();
-
-        return $result;
-    }
-
-    public function getSalleByIdAndOrganism($organismId, $salleId)
-    {
-        /* get a single salle with the given id */
-        $stmt = $this->connection->prepare("
-            SELECT *
+        $stmt = $this->connection->prepare('
+            SELECT id, name, places, adress, image, organismId
             FROM salle
-            WHERE id=:salleId
-            AND organismId = :organismId
-        ");
+            WHERE organismId = :organismId
+            ORDER BY name
+        ');
+        $stmt->execute([':organismId' => $organismId]);
 
-        $stmt->bindParam(':salleId', $salleId);
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $result = $stmt->fetch();
-
-        return $result;
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function createSalle($organismId)
+    /**
+     * A single room of an organism, or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getSalleByIdAndOrganism(int $organismId, int $salleId): ?array
     {
-        /* create a salle */
+        $stmt = $this->connection->prepare('
+            SELECT id, name, places, adress, image, organismId
+            FROM salle
+            WHERE id = :salleId AND organismId = :organismId
+        ');
+        $stmt->execute([':salleId' => $salleId, ':organismId' => $organismId]);
+        $salle = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $name = $_POST['name'];
-        $places = $_POST['places'];
-        $adress = $_POST['adress'];
-
-        $stmt = $this->connection->prepare("
-            INSERT INTO salle (id, name, places, adress, organismId)
-            VALUES (NULL, :name, :places, :adress, :organismId)
-        ");
-
-        $stmt->bindParam(':name', $name);
-        $stmt->bindParam(':places', $places);
-        $stmt->bindParam(':adress', $adress);
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
+        return $salle === false ? null : $salle;
     }
 
-    public function updateSalle($salleId)
+    /**
+     * @param array<string, mixed> $input name, places, adress, image
+     */
+    public function createSalle(int $organismId, array $input): void
     {
-        /* update a salle */
+        $stmt = $this->connection->prepare('
+            INSERT INTO salle (name, places, adress, image, organismId)
+            VALUES (:name, :places, :adress, :image, :organismId)
+        ');
+        $stmt->execute(self::params($input) + [':organismId' => $organismId]);
+    }
 
-        $name = $_POST['name'];
-        $places = $_POST['places'];
-        $adress = $_POST['adress'];
-
-        $stmt = $this->connection->prepare("
+    /**
+     * @param array<string, mixed> $input name, places, adress, image
+     */
+    public function updateSalle(int $organismId, int $salleId, array $input): void
+    {
+        $stmt = $this->connection->prepare('
             UPDATE salle
-            SET name=:name, places=:places, adress=:adress
-            WHERE id=:salleId
-        ");
-
-        $stmt->bindParam(':salleId', $salleId);
-        $stmt->bindParam(':name', $name);
-        $stmt->bindParam(':adress', $adress);
-        $stmt->bindParam(':places', $places);
-        $stmt->execute();
+            SET name = :name, places = :places, adress = :adress, image = :image
+            WHERE id = :salleId AND organismId = :organismId
+        ');
+        $stmt->execute(self::params($input) + [':salleId' => $salleId, ':organismId' => $organismId]);
     }
 
-    public function deleteSalle($salleId)
+    public function deleteSalle(int $organismId, int $salleId): void
     {
-        /* delete a salle */
-        $stmt = $this->connection->prepare("
-            DELETE FROM salle
-            WHERE id=:salleId
-        ");
+        $stmt = $this->connection->prepare('DELETE FROM salle WHERE id = :salleId AND organismId = :organismId');
+        $stmt->execute([':salleId' => $salleId, ':organismId' => $organismId]);
+    }
 
-        $stmt->bindParam(':salleId', $salleId);
-        $stmt->execute();
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, int|string>
+     */
+    private static function params(array $input): array
+    {
+        return [
+            ':name' => trim((string) ($input['name'] ?? '')),
+            ':places' => max(0, (int) ($input['places'] ?? 0)),
+            ':adress' => trim((string) ($input['adress'] ?? '')),
+            ':image' => trim((string) ($input['image'] ?? '')),
+        ];
     }
 }

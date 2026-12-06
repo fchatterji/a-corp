@@ -1,7 +1,15 @@
 <?php
 
-function isValidDay($day)
+/**
+ * Check that $day is a real calendar date written as YYYY-MM-DD.
+ */
+function isValidDay(mixed $day): bool
 {
-    $dateTimeObject = DateTime::createFromFormat("Y-m-d", $day);
-    return $dateTimeObject !== false && !array_sum($dateTimeObject->getLastErrors());
+    if (!is_string($day)) {
+        return false;
+    }
+
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
+
+    return $date !== false && $date->format('Y-m-d') === $day;
 }

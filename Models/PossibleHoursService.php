@@ -2,32 +2,27 @@
 
 class PossibleHoursService
 {
-    /* Possible hours service
+    /* Possible hours: the time slots a reservation can start or end at */
 
-    Possible hours is a set of all possible start dates
-    */
+    private PDO $connection;
 
-    public $connection;
-
-    public function __construct()
+    public function __construct(?PDO $connection = null)
     {
-        $this->connection = Connexion::init();
+        $this->connection = $connection ?? Connexion::init();
     }
 
-    public function getPossibleHours()
+    /**
+     * All possible hours, formatted as HH:MM.
+     *
+     * @return list<array{id: int, hour: string}>
+     */
+    public function getPossibleHours(): array
     {
-        /* get all possible hours, without the seconds */
-        $stmt = $this->connection->prepare("
-            SELECT possiblehours.id,
-            DATE_FORMAT(possiblehours.hour, '%H:%i') AS hour
-            FROM possiblehours
-        ");
-        $stmt->execute();
+        $rows = $this->connection->query('SELECT id, hour FROM possiblehours ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
 
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $result = $stmt->fetchall();
-
-        return $result;
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['id'], 'hour' => substr((string) $row['hour'], 0, 5)],
+            $rows,
+        );
     }
-
 }

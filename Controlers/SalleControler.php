@@ -3,8 +3,9 @@
 class SalleControler
 {
     /* Handle requests that concern salle entities */
-    public $salleService;
-    public $authService;
+
+    private SalleService $salleService;
+    private AuthService $authService;
 
     public function __construct()
     {
@@ -12,41 +13,32 @@ class SalleControler
         $this->authService = new AuthService();
     }
 
-    public function getSalleList($organismId)
+    public function getSalleList(int $organismId): void
     {
         /* display a list of salles */
         $salleList = $this->salleService->getSalleList($organismId);
-
-        // get user id and user name from authservice
         $userName = $this->authService->getUserName();
-
-        // make organism variable available in the view
-        $organismId = $organismId;
-
-        include("Views/SalleListView.php");
+        include 'Views/SalleListView.php';
     }
 
-    public function post($organismId)
+    public function post(int $organismId): void
     {
         /* create a salle and redirect */
-        $this->salleService->createSalle($organismId);
-        header("Location: /{$organismId}/salles");
-        exit();
+        $this->salleService->createSalle($organismId, $_POST);
+        redirect("/{$organismId}/salles");
     }
 
-    public function put($organismId, $salleId)
+    public function put(int $organismId, int $salleId): void
     {
         /* update a salle and redirect */
-        $this->salleService->updateSalle($salleId);
-        header("Location: /{$organismId}/salles");
-        exit();
+        $this->salleService->updateSalle($organismId, $salleId, $_POST);
+        redirect("/{$organismId}/salles");
     }
 
-    public function delete($organismId, $salleId)
+    public function delete(int $organismId, int $salleId): void
     {
-        /* delete a salle and redirect */
-        $this->salleService->deleteSalle($salleId);
-        header("Location: /{$organismId}/salles");
-        exit();
+        /* delete a salle (and its reservations) and redirect */
+        $this->salleService->deleteSalle($organismId, $salleId);
+        redirect("/{$organismId}/salles");
     }
 }

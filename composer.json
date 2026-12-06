@@ -1,7 +1,45 @@
 {
+    "name": "fchatterji/a-corp",
+    "description": "Website to manage reservations of meeting rooms",
+    "type": "project",
+    "license": "MIT",
     "require": {
-        "phpauth/phpauth": "^1.1",
-        "klein/klein": "^2.1",
-        "bramus/router": "~1."
+        "php": "^8.4",
+        "ext-pdo": "*",
+        "bramus/router": "^1.6",
+        "phpauth/phpauth": "^1.6",
+        "vlucas/phpdotenv": "^5.8"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpunit/phpunit": "^13.0"
+    },
+    "autoload": {
+        "classmap": [
+            "Controlers/",
+            "Models/",
+            "Tools/"
+        ],
+        "files": [
+            "Tools/isValidDay.php",
+            "Tools/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.1"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "init-db": "php bin/init-db.php",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "format": "php-cs-fixer fix",
+        "test": "phpunit"
     }
 }

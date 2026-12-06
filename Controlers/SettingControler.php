@@ -3,8 +3,9 @@
 class SettingControler
 {
     /* Handle requests that concern setting entities */
-    public $settingService;
-    public $authService;
+
+    private SettingService $settingService;
+    private AuthService $authService;
 
     public function __construct()
     {
@@ -12,36 +13,37 @@ class SettingControler
         $this->authService = new AuthService();
     }
 
-    public function get($organismId)
+    public function get(int $organismId): void
     {
         /* display a list of settings */
-        $userId = $this->authService->getUserId();
         $userName = $this->authService->getUserName();
         $settingList = $this->settingService->getSettings($organismId);
-        include("Views/SettingListView.php");
+        include 'Views/SettingListView.php';
     }
 
-    public function post($organismId)
+    public function post(int $organismId): void
     {
         /* create a setting and redirect */
-        $this->settingService->createSetting($organismId);
-        header("Location: /{$organismId}/settings");
-        exit();
+        $this->settingService->createSetting($organismId, (string) ($_POST['setting'] ?? ''), (string) ($_POST['value'] ?? ''));
+        redirect("/{$organismId}/settings");
     }
 
-    public function put($organismId, $settingId)
+    public function put(int $organismId, int $settingId): void
     {
         /* update a setting and redirect */
-        $this->settingService->updateSetting($settingId);
-        header("Location: /{$organismId}/settings");
-        exit();
+        $this->settingService->updateSetting(
+            $organismId,
+            $settingId,
+            (string) ($_POST['setting'] ?? ''),
+            (string) ($_POST['value'] ?? ''),
+        );
+        redirect("/{$organismId}/settings");
     }
 
-    public function delete($organismId, $settingId)
+    public function delete(int $organismId, int $settingId): void
     {
         /* delete a setting and redirect */
-        $this->settingService->deleteSetting($settingId);
-        header("Location: /{$organismId}/settings");
-        exit();
+        $this->settingService->deleteSetting($organismId, $settingId);
+        redirect("/{$organismId}/settings");
     }
 }

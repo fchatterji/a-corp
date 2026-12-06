@@ -2,82 +2,58 @@
 
 class SettingService
 {
-    /* Settings service
+    /* Settings service: key/value settings of an organism */
 
-    Possible hours is a set of all possible start dates
-    */
+    private PDO $connection;
 
-    public $connection;
-
-    public function __construct()
+    public function __construct(?PDO $connection = null)
     {
-        $this->connection = Connexion::init();
+        $this->connection = $connection ?? Connexion::init();
     }
 
-    public function getSettings($organismId)
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getSettings(int $organismId): array
     {
-        /* get all settings */
-        $stmt = $this->connection->prepare("
-            SELECT *
+        $stmt = $this->connection->prepare('
+            SELECT id, setting, value, organismId
             FROM setting
             WHERE organismId = :organismId
-        ");
+            ORDER BY id
+        ');
+        $stmt->execute([':organismId' => $organismId]);
 
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $settings = $stmt->fetchall();
-
-        return $settings;
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function createSetting($organismId, $setting=null, $value=null)
+    public function createSetting(int $organismId, string $setting, string $value): void
     {
-        /* create a setting */
-
-        isset($setting) || $setting = $_POST['setting'];
-        isset($value) || $value = $_POST['value'];
-
-        $stmt = $this->connection->prepare("
-            INSERT INTO setting (id, setting, value, organismId)
-            VALUES (NULL, :setting, :value, :organismId)
-        ");
-
-        $stmt->bindParam(':setting', $setting);
-        $stmt->bindParam(':value', $value);
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
+        $stmt = $this->connection->prepare('
+            INSERT INTO setting (setting, value, organismId)
+            VALUES (:setting, :value, :organismId)
+        ');
+        $stmt->execute([':setting' => $setting, ':value' => $value, ':organismId' => $organismId]);
     }
 
-    public function updateSetting($settingId)
+    public function updateSetting(int $organismId, int $settingId, string $setting, string $value): void
     {
-        /* update a setting */
-
-        $setting = $_POST['setting'];
-        $value = $_POST['value'];
-
-        $stmt = $this->connection->prepare("
+        $stmt = $this->connection->prepare('
             UPDATE setting
-            SET setting=:setting, value=:value
-            WHERE id=:settingId
-        ");
-
-        $stmt->bindParam(':settingId', $settingId);
-        $stmt->bindParam(':setting', $setting);
-        $stmt->bindParam(':value', $value);
-        $stmt->execute();
+            SET setting = :setting, value = :value
+            WHERE id = :settingId AND organismId = :organismId
+        ');
+        $stmt->execute([
+            ':settingId' => $settingId,
+            ':organismId' => $organismId,
+            ':setting' => $setting,
+            ':value' => $value,
+        ]);
     }
 
-    public function deleteSetting($settingId)
+    public function deleteSetting(int $organismId, int $settingId): void
     {
-        /* delete a setting */
-        $stmt = $this->connection->prepare("
-            DELETE FROM setting
-            WHERE id=:settingId
-        ");
-
-        $stmt->bindParam(':settingId', $settingId);
-        $stmt->execute();
+        $stmt = $this->connection->prepare('DELETE FROM setting WHERE id = :settingId AND organismId = :organismId');
+        $stmt->execute([':settingId' => $settingId, ':organismId' => $organismId]);
     }
 }

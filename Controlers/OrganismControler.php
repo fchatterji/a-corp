@@ -3,69 +3,50 @@
 class OrganismControler
 {
     /* Handle requests that concern organism entities */
-    public $organismService;
-    public $authService;
-    public $membershipService;
-    public $settingService;
+
+    private OrganismService $organismService;
+    private AuthService $authService;
+    private MembershipService $membershipService;
+    private SettingService $settingService;
 
     public function __construct()
     {
         $this->organismService = new OrganismService();
         $this->authService = new AuthService();
-        $this->membershipService = new membershipService();
-        $this->settingService = new settingService();
+        $this->membershipService = new MembershipService();
+        $this->settingService = new SettingService();
     }
 
-    public function get($organismId)
+    public function get(int $organismId): void
     {
-        $userId = $this->authService->getUserId();
+        /* list the organisms of the current user */
         $userName = $this->authService->getUserName();
-
-        $organismList = $this->organismService->getOrganismList($userId);
-
-        $organismId = $organismId;
-
+        $organismList = $this->organismService->getOrganismListByUser($this->authService->getUserId());
         $day = date('Y-m-d');
-
-        include("Views/OrganismListView.php");
+        include 'Views/OrganismListView.php';
     }
 
-    public function post($organismId)
+    public function post(): void
     {
-        /* create an organism.
-        Create corresponding default membership and settings.
-        redirect */
-
-        // create organism
-        $this->organismService->createOrganism();
-
-        // create membership of the creating user
-        $userId = $this->authService->getUserId();
-        $role = 'creator';
-        $organismId = $this->organismService->getLastCreatedOrganismId();
-
-        $this->membershipService->createMembership($userId, $organismId, $role);
-
-        // create default settings
-        $this->settingService->createSetting($organismId, "startDay", "monday");
-        $this->settingService->createSetting($organismId, "endDay", "friday");
-        header("Location: /{$organismId}/organisms");
-        exit();
+        /* create an organism with the current user as creator, and default settings */
+        $organismId = $this->organismService->createOrganism($_POST);
+        $this->membershipService->createMembership($this->authService->getUserId(), $organismId, 'creator');
+        $this->settingService->createSetting($organismId, 'startDay', 'monday');
+        $this->settingService->createSetting($organismId, 'endDay', 'friday');
+        redirect("/{$organismId}/organisms");
     }
 
-    public function put($organismId)
+    public function put(int $organismId): void
     {
         /* update an organism and redirect */
-        $this->organismService->updateOrganism($organismId);
-        header("Location: /{$organismId}/organisms");
-        exit();
+        $this->organismService->updateOrganism($organismId, $_POST);
+        redirect("/{$organismId}/organisms");
     }
 
-    public function delete($organismId)
+    public function delete(int $organismId): void
     {
-        /* delete an organism and redirect */
+        /* delete an organism (and its rooms, reservations and settings) and redirect */
         $this->organismService->deleteOrganism($organismId);
-        header("Location: /{$organismId}/organisms");
-        exit();
+        redirect('/');
     }
 }

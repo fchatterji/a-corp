@@ -3,18 +3,18 @@
 class LogoutControler
 {
     /* handles logouts */
-    public $service;
+
+    private AuthService $authService;
 
     public function __construct()
     {
-        $this->service = new AuthService();
+        $this->authService = new AuthService();
     }
 
-    public function get()
+    public function get(): void
     {
         /* logout and redirect to login page */
-        $boolean = $this->service->logout($_COOKIE["authID"]);
-        header("Location: /login");
-        exit();
+        $this->authService->logout();
+        redirect('/login');
     }
 }

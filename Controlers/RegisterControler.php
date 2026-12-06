@@ -3,40 +3,25 @@
 class RegisterControler
 {
     /* handles registering */
-    public $authService;
-    public $organismService;
-    public $membershipService;
+
+    private AuthService $authService;
 
     public function __construct()
     {
         $this->authService = new AuthService();
-        $this->organismService = new OrganismService();
-
     }
 
-    public function get()
-    {
-        /* displays login page (register and login are on the same page) */
-        include("Views/LoginView.php");
-    }
-
-    public function post()
+    public function post(): void
     {
         /* register a user and redirect to login page */
-        $array = $this->authService->register();
+        $result = $this->authService->register(
+            (string) ($_POST['email'] ?? ''),
+            (string) ($_POST['password'] ?? ''),
+            (string) ($_POST['repeatPassword'] ?? ''),
+        );
 
-        $error = $array["error"];
-        $registerMessage = $array["message"];
-
-        if ($error) {
-            $_SESSION["registerErrorMessage"] = $registerMessage;
-            header("Location: /login");
-            exit();
-
-        } else {
-            $_SESSION["registerSuccessMessage"] = $registerMessage;
-            header("Location: /login");
-            exit();
-        }
+        $key = $result['error'] ? 'registerErrorMessage' : 'registerSuccessMessage';
+        $_SESSION[$key] = $result['message'];
+        redirect('/login');
     }
 }

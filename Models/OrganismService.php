@@ -2,139 +2,88 @@
 
 class OrganismService
 {
-    /* Organism service
-    */
+    /* Organism service: an organism (group) owns rooms, reservations and settings */
 
-    public $connection;
+    private PDO $connection;
 
-    public function __construct()
+    public function __construct(?PDO $connection = null)
     {
-        $this->connection = Connexion::init();
+        $this->connection = $connection ?? Connexion::init();
     }
 
-    public function getOrganismList($userId)
+    /**
+     * Organisms the user is a member of, with the user's role.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getOrganismListByUser(int $userId): array
     {
-        /* get all organisms for a given user */
-        $stmt = $this->connection->prepare("
-            SELECT *
+        $stmt = $this->connection->prepare('
+            SELECT organism.id, organism.name, organism.logo, membership.role
             FROM organism
-            LEFT JOIN
-                (SELECT userId, organismId, role FROM membership WHERE userId=:userId) AS m
-            ON organism.id=m.organismId
-        ");
+            JOIN membership ON organism.id = membership.organismId
+            WHERE membership.userId = :userId
+            ORDER BY organism.id
+        ');
+        $stmt->execute([':userId' => $userId]);
 
-        $stmt->bindParam(':userId', $userId);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $organisms = $stmt->fetchall();
-
-        return $organisms;
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getOrganismListByUser($userId)
+    /**
+     * Create an organism and return its id.
+     *
+     * @param array<string, mixed> $input name, logo
+     */
+    public function createOrganism(array $input): int
     {
-        /* get all organisms for a given user */
-        $stmt = $this->connection->prepare("
-            SELECT *
-            FROM organism
-            JOIN membership ON organism.id=membership.organismId
-            WHERE membership.userId=:userId
-        ");
+        $stmt = $this->connection->prepare('
+            INSERT INTO organism (name, logo)
+            VALUES (:name, :logo)
+        ');
+        $stmt->execute([
+            ':name' => trim((string) ($input['name'] ?? '')) ?: 'default',
+            ':logo' => trim((string) ($input['logo'] ?? '')),
+        ]);
 
-        $stmt->bindParam(':userId', $userId);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $organisms = $stmt->fetchall();
-
-        return $organisms;
+        return (int) $this->connection->lastInsertId();
     }
 
-    public function getLastCreatedOrganismId()
+    /**
+     * @param array<string, mixed> $input name, logo
+     */
+    public function updateOrganism(int $organismId, array $input): void
     {
-        /* get the id of the last created organism */
-        $stmt = $this->connection->prepare("
-            SELECT MAX(id)
-            FROM organism
-        ");
-
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $result = $stmt->fetch();
-
-        return $result['MAX(id)'];
-    }
-
-    public function createOrganism()
-    {
-        /* create an organism */
-
-        if (isset($_POST['name'])) {
-            $name = $_POST['name'];
-        } else {
-            $name = 'default';
-        }
-
-        $stmt = $this->connection->prepare("
-            INSERT INTO organism (id, name, logo)
-            VALUES (NULL, :name, :logo)
-        ");
-
-        $stmt->bindParam(':name', $name);
-        $stmt->bindParam(':logo', $logo);
-        $stmt->execute();
-    }
-
-    public function updateOrganism($organismId)
-    {
-        /* update an organism */
-
-        $name = $_POST['name'];
-        $logo = $_POST['logo'];
-
-        $stmt = $this->connection->prepare("
+        $stmt = $this->connection->prepare('
             UPDATE organism
-            SET name=:name, logo=:logo
-            WHERE id=:organismId
-        ");
-
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->bindParam(':name', $name);
-        $stmt->bindParam(':logo', $logo);
-        $stmt->execute();
+            SET name = :name, logo = :logo
+            WHERE id = :organismId
+        ');
+        $stmt->execute([
+            ':organismId' => $organismId,
+            ':name' => trim((string) ($input['name'] ?? '')) ?: 'default',
+            ':logo' => trim((string) ($input['logo'] ?? '')),
+        ]);
     }
 
-    public function deleteOrganism($organismId)
+    public function deleteOrganism(int $organismId): void
     {
-        /* delete an organism */
-        $stmt = $this->connection->prepare("
-            DELETE FROM organism
-            WHERE id=:organismId
-        ");
-
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
+        $stmt = $this->connection->prepare('DELETE FROM organism WHERE id = :organismId');
+        $stmt->execute([':organismId' => $organismId]);
     }
 
-    public function findCurrentUserOrganism($userId)
+    /**
+     * The organism to open after login: the user's first organism, or 0 if none.
+     */
+    public function findDefaultOrganismId(int $userId): int
     {
-        /* find the organism of the current user */
-        $stmt = $this->connection->prepare("
-            SELECT organism.id
-            FROM organism
-            JOIN membership ON organism.id=membership.organismId
-            WHERE membership.userId=:userId
-            AND membership.role = 'owner'
-        ");
+        $stmt = $this->connection->prepare('
+            SELECT MIN(organismId)
+            FROM membership
+            WHERE userId = :userId
+        ');
+        $stmt->execute([':userId' => $userId]);
 
-        $stmt->bindParam(':userId', $userId);
-        $stmt->execute();
-
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $result = $stmt->fetch();
-
-        return $result;
+        return (int) $stmt->fetchColumn();
     }
 }

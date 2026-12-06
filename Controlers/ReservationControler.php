@@ -1,14 +1,14 @@
 <?php
 
-// TODO simplify reservation list by hour, controler does too much
-
 class ReservationControler
 {
     /* handle requests that concern reservations */
-    public $reservationService;
-    public $salleService;
-    public $possibleHoursService;
-    public $authService;
+
+    private ReservationService $reservationService;
+    private SalleService $salleService;
+    private PossibleHoursService $possibleHoursService;
+    private AuthService $authService;
+    private SettingService $settingService;
 
     public function __construct()
     {
@@ -19,76 +19,62 @@ class ReservationControler
         $this->settingService = new SettingService();
     }
 
-    public function getReservationList($organismId, $day)
+    public function getReservationList(int $organismId, string $day): void
     {
-        /* displays a table of reservations, filtered by day */
-
-        // get possible hours from possible hours service
+        /* displays a table of reservations for one day */
         $possibleHoursList = $this->possibleHoursService->getPossibleHours();
-
-        // get list of salles from salle service
         $salleList = $this->salleService->getSalleList($organismId);
-
-        // get user id and user name from authservice
         $userId = $this->authService->getUserId();
         $userName = $this->authService->getUserName();
-
-        // get all reservations for each possible start hour. Store it in the reservationListByHour array
         $reservations = $this->reservationService->getReservationsByDayAndOrganism($organismId, $day);
-
-        // make organism variable available in the view
-        $organismId = $organismId;
-
-        // get settings for the view
         $settings = $this->settingService->getSettings($organismId);
 
-        // make $day variables available in the view
-        $day = $day;
-        $previousDay = date('Y-m-d', strtotime("-1 day", strtotime($day)));
-        $nextDay = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+        $date = new DateTimeImmutable($day);
+        $previousDay = $date->modify('-1 day')->format('Y-m-d');
+        $nextDay = $date->modify('+1 day')->format('Y-m-d');
 
-        include("Views/ReservationListView.php");
+        include 'Views/ReservationListView.php';
     }
 
-    public function post($organismId)
+    public function post(int $organismId): void
     {
         /* create a reservation and redirect */
-        $array = $this->reservationService->createReservation($organismId);
-
-        if ($array["error"]) {
-            $_SESSION["reservationErrorMessage"] = $array["message"];
-            $day = date("Y-m-d");
-        } else {
-            $day = $_POST['day'];
-        }
-
-        header("Location: /{$organismId}/reservations/".$day);
-        exit();
+        $result = $this->reservationService->createReservation($organismId, $this->authService->getUserId(), $_POST);
+        $this->redirectToDay($organismId, $result);
     }
 
-    public function put($organismId, $reservationId)
+    public function put(int $organismId, int $reservationId): void
     {
         /* update a reservation and redirect */
-        $array = $this->reservationService->updateReservation($organismId, $reservationId);
-
-        if ($array["error"]) {
-            $_SESSION["reservationErrorMessage"] = $array["message"];
-            $day = date("Y-m-d");
-        } else {
-            $day = $_POST['day'];
-        }
-
-        header("Location: /{$organismId}/reservations/{$day}");
-        exit();
+        $result = $this->reservationService->updateReservation(
+            $organismId,
+            $this->authService->getUserId(),
+            $reservationId,
+            $_POST,
+        );
+        $this->redirectToDay($organismId, $result);
     }
 
-    public function delete($organismId, $reservationId)
+    public function delete(int $organismId, int $reservationId): void
     {
         /* delete a reservation and redirect */
-        $this->reservationService->deleteReservation($organismId, $reservationId);
+        $deleted = $this->reservationService->deleteReservation($organismId, $this->authService->getUserId(), $reservationId);
+        $this->redirectToDay($organismId, [
+            'error' => !$deleted,
+            'message' => "La réservation n'a pas pu être supprimée.",
+        ]);
+    }
 
-        $day = $_POST['day'];
-        header("Location: /{$organismId}/reservations/{$day}");
-        exit();
+    /**
+     * @param array{error: bool, message: string} $result
+     */
+    private function redirectToDay(int $organismId, array $result): never
+    {
+        if ($result['error']) {
+            $_SESSION['reservationErrorMessage'] = $result['message'];
+        }
+
+        $day = isValidDay($_POST['day'] ?? null) ? $_POST['day'] : date('Y-m-d');
+        redirect("/{$organismId}/reservations/{$day}");
     }
 }

@@ -2,48 +2,61 @@
 
 class MembershipService
 {
-    /* Membership service
-    */
+    /* Membership service: links users to organisms with a role */
 
-    public $connection;
+    private PDO $connection;
 
-    public function __construct()
+    public function __construct(?PDO $connection = null)
     {
-        $this->connection = Connexion::init();
+        $this->connection = $connection ?? Connexion::init();
     }
 
-    public function createMembership($userId, $organismId, $role)
+    public function createMembership(int $userId, int $organismId, string $role): void
     {
-        /* create an membership */
-
-        $stmt = $this->connection->prepare("
-            INSERT INTO membership (id, userId, organismId, role)
-            VALUES (NULL, :userId, :organismId, :role)
-        ");
-
-        $stmt->bindParam(':userId', $userId);
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->bindParam(':role', $role);
-        $stmt->execute();
-
+        $stmt = $this->connection->prepare('
+            INSERT INTO membership (userId, organismId, role)
+            VALUES (:userId, :organismId, :role)
+        ');
+        $stmt->execute([':userId' => $userId, ':organismId' => $organismId, ':role' => $role]);
     }
 
-    public function getMembershipListByOrganism($organismId)
+    /**
+     * Members of an organism, with their e-mail address.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getMembershipListByOrganism(int $organismId): array
     {
-        /* get memberships of an organism */
-        $stmt = $this->connection->prepare("
-            SELECT *
+        $stmt = $this->connection->prepare('
+            SELECT membership.id, membership.userId, membership.role, users.email
             FROM membership
-            WHERE organismId = :organismId
-            ");
+            LEFT JOIN users ON users.id = membership.userId
+            WHERE membership.organismId = :organismId
+            ORDER BY membership.id
+        ');
+        $stmt->execute([':organismId' => $organismId]);
 
-        $stmt->bindParam(':organismId', $organismId);
-        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $result = $stmt->fetchall();
+    /**
+     * Role of a user in an organism, or null when the user is not a member.
+     */
+    public function getRole(int $userId, int $organismId): ?string
+    {
+        $stmt = $this->connection->prepare('
+            SELECT role
+            FROM membership
+            WHERE userId = :userId AND organismId = :organismId
+        ');
+        $stmt->execute([':userId' => $userId, ':organismId' => $organismId]);
+        $role = $stmt->fetchColumn();
 
-        return $result;
+        return $role === false ? null : (string) $role;
+    }
 
+    public function isMember(int $userId, int $organismId): bool
+    {
+        return $this->getRole($userId, $organismId) !== null;
     }
 }
