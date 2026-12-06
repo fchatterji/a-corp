@@ -26,5 +26,6 @@ Meeting-room reservation website (French UI). Plain PHP 8.4, no framework: bramu
 
 ## Rules
 - Never commit `.env`, `var/*.sqlite` or database dumps with real data.
+- PHPMailer is deliberately not installed (`replace` in composer.json, see README Notes): keep PHPAuth e-mail sending disabled.
 - Keep the look (Bootstrap 3 layout, `public/CSS/style.css`).
 - Commit on `master` (default branch) and push.
