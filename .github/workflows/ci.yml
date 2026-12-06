@@ -10,7 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -22,12 +22,6 @@ jobs:
       - name: Install dependencies
         id: install
         run: composer install --no-interaction --no-progress
-
-      - name: Upload composer.lock
-        uses: actions/upload-artifact@v4
-        with:
-          name: composer-lock
-          path: composer.lock
 
       - name: Lint (PHP-CS-Fixer, PSR-12)
         run: composer lint
