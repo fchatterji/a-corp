@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        id: install
+        run: composer install --no-interaction --no-progress
+
+      - name: Upload composer.lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+
+      - name: Lint (PHP-CS-Fixer, PSR-12)
+        run: composer lint
+
+      - name: Syntax check templates
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: find Views Partials -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Tests (PHPUnit)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: composer test
