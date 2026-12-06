@@ -1,23 +1,27 @@
 <?php
 
-class LoginControler {
+class LoginControler
+{
     /* handles logins */
 
-    var $authService;
+    public $authService;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->authService = new AuthService();
         $this->organismService = new organismService();
     }
 
-    public function get() {
+    public function get()
+    {
         /* display login page */
         $isLogged = $this->authService->isLogged();
         $userName = $this->authService->getUserName();
-        include("Views/LoginView.php");            
+        include("Views/LoginView.php");
     }
 
-    public function post() {
+    public function post()
+    {
         /* login then redirect to reservations page */
 
         // login
@@ -38,15 +42,13 @@ class LoginControler {
             $_SESSION["loginSuccessMessage"] = $loginMessage;
             $isLogged = true;
             // set session cookie
-            setcookie('authID', $array["hash"], $expire); 
+            setcookie('authID', $array["hash"], $expire);
             // redirect to reservations page
             $day =  $date = date('Y-m-d');
             $userId = $this->authService->getUserId();
             $organismId = $this->organismService->findCurrentUserOrganism(5);
             header("Location: {$organismId[id]}/reservations/".$day);
-            exit();            
+            exit();
         }
     }
 }
-?>
-

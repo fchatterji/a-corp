@@ -1,21 +1,23 @@
 <?php
 
-class OrganismControler {
+class OrganismControler
+{
     /* Handle requests that concern organism entities */
-    var $organismService;
-    var $authService;
-    var $membershipService;
-    var $settingService;
-    
-    public function __construct() {
+    public $organismService;
+    public $authService;
+    public $membershipService;
+    public $settingService;
+
+    public function __construct()
+    {
         $this->organismService = new OrganismService();
         $this->authService = new AuthService();
         $this->membershipService = new membershipService();
         $this->settingService = new settingService();
     }
 
-    public function get($organismId) {
-
+    public function get($organismId)
+    {
         $userId = $this->authService->getUserId();
         $userName = $this->authService->getUserName();
 
@@ -24,12 +26,13 @@ class OrganismControler {
         $organismId = $organismId;
 
         $day = date('Y-m-d');
-        
+
         include("Views/OrganismListView.php");
     }
 
-    public function post($organismId) {
-        /* create an organism. 
+    public function post($organismId)
+    {
+        /* create an organism.
         Create corresponding default membership and settings.
         redirect */
 
@@ -47,22 +50,22 @@ class OrganismControler {
         $this->settingService->createSetting($organismId, "startDay", "monday");
         $this->settingService->createSetting($organismId, "endDay", "friday");
         header("Location: /{$organismId}/organisms");
-        exit(); 
+        exit();
     }
 
-    public function put($organismId) {
+    public function put($organismId)
+    {
         /* update an organism and redirect */
         $this->organismService->updateOrganism($organismId);
         header("Location: /{$organismId}/organisms");
-        exit(); 
+        exit();
     }
 
-    public function delete($organismId) {
+    public function delete($organismId)
+    {
         /* delete an organism and redirect */
         $this->organismService->deleteOrganism($organismId);
         header("Location: /{$organismId}/organisms");
-        exit(); 
+        exit();
     }
 }
-
-?>

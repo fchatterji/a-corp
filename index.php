@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 // start a session
 session_start();
@@ -12,10 +12,8 @@ $router = new \Bramus\Router\Router();
 
 // Define routes
 
-
-// LOGIN PROCESS 
-$router->get('/', function() { 
-
+// LOGIN PROCESS
+$router->get('/', function() {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -23,24 +21,22 @@ $router->get('/', function() {
     header("Location: /reservations/".$day);
 });
 
-
-$router->get('/login', function() { 
+$router->get('/login', function() {
     $controler = new LoginControler();
     $controler->get();
 });
 
-$router->post('/login', function() { 
+$router->post('/login', function() {
     $controler = new LoginControler();
     $controler->post();
 });
 
-$router->post('/register', function() { 
+$router->post('/register', function() {
     $controler = new RegisterControler();
     $controler->post();
 });
 
 $router->get('/logout', function() {
-
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -48,10 +44,8 @@ $router->get('/logout', function() {
     $controler->get();
 });
 
-
 // SALLES
-$router->get('/(\d+)/salles', function($organismId) { 
-
+$router->get('/(\d+)/salles', function($organismId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -59,8 +53,7 @@ $router->get('/(\d+)/salles', function($organismId) {
     $controler->getSalleList($organismId);
 });
 
-$router->post('/(\d+)/salle/create', function($organismId) { 
-
+$router->post('/(\d+)/salle/create', function($organismId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -69,7 +62,6 @@ $router->post('/(\d+)/salle/create', function($organismId) {
 });
 
 $router->post('/(\d+)/salle/update/(\d+)', function($organismId, $salleId) {
-
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -77,8 +69,7 @@ $router->post('/(\d+)/salle/update/(\d+)', function($organismId, $salleId) {
     $controler->put($organismId, $salleId);
 });
 
-$router->post('/(\d+)/salle/delete/(\d+)', function($organismId, $salleId) { 
-
+$router->post('/(\d+)/salle/delete/(\d+)', function($organismId, $salleId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -86,27 +77,23 @@ $router->post('/(\d+)/salle/delete/(\d+)', function($organismId, $salleId) {
     $controler->delete($organismId, $salleId);
 });
 
-
 // RESERVATIONS
-$router->get('/(\d+)/reservations/([a-z0-9_-]+)', function($organismId, $day) { 
-
+$router->get('/(\d+)/reservations/([a-z0-9_-]+)', function($organismId, $day) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
     include 'Tools/isValidDay.php';
-    if (!isValidDay($day)) {       
+    if (!isValidDay($day)) {
         header('HTTP/1.1 404 Not Found');
         include "Views/404ErrorView.php";
     } else {
         $controler = new ReservationControler();
-        $controler->getReservationList($organismId, $day);        
+        $controler->getReservationList($organismId, $day);
     }
 
 });
 
-
-$router->post('/(\d+)/reservation/create', function($organismId) { 
-
+$router->post('/(\d+)/reservation/create', function($organismId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -115,7 +102,6 @@ $router->post('/(\d+)/reservation/create', function($organismId) {
 });
 
 $router->post('/(\d+)/reservation/update/(\d+)', function($organismId, $reservationId) {
-
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -123,8 +109,7 @@ $router->post('/(\d+)/reservation/update/(\d+)', function($organismId, $reservat
     $controler->put($organismId, $reservationId);
 });
 
-$router->post('/(\d+)/reservation/delete/(\d+)', function($organismId, $reservationId) { 
-
+$router->post('/(\d+)/reservation/delete/(\d+)', function($organismId, $reservationId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -132,45 +117,37 @@ $router->post('/(\d+)/reservation/delete/(\d+)', function($organismId, $reservat
     $controler->delete($organismId, $reservationId);
 });
 
-
 // SETTINGS
-$router->get('/(\d+)/settings', function($organismId) { 
-
+$router->get('/(\d+)/settings', function($organismId) {
     $controler = new SettingControler();
     $controler->get($organismId);
 });
 
-$router->post('/(\d+)/setting/create', function($organismId) { 
-
+$router->post('/(\d+)/setting/create', function($organismId) {
     $controler = new SettingControler();
     $controler->post($organismId);
 });
 
 $router->post('/(\d+)/setting/update/(\d+)', function($organismId, $settingId) {
-
     $controler = new SettingControler();
     $controler->put($organismId, $settingId);
 });
 
-$router->post('/(\d+)/setting/delete/(\d+)', function($organismId, $settingId) { 
-
+$router->post('/(\d+)/setting/delete/(\d+)', function($organismId, $settingId) {
     $controler = new SettingControler();
     $controler->delete($organismId, $settingId);
 });
 
-
 //ORGANISMS
 $router->get('/(\d+)/organisms', function($organismId) {
-
     $loginGuardControler = new LoginGuardControler();
-    $loginGuardControler->preventAccessIfNotLoggedIn(); 
+    $loginGuardControler->preventAccessIfNotLoggedIn();
 
     $controler = new OrganismControler();
     $controler->get($organismId);
 });
 
-$router->post('/(\d+)/organism/create', function($organismId) { 
-
+$router->post('/(\d+)/organism/create', function($organismId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -179,7 +156,6 @@ $router->post('/(\d+)/organism/create', function($organismId) {
 });
 
 $router->post('/(\d+)/organism/update/', function($organismId) {
-
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -187,8 +163,7 @@ $router->post('/(\d+)/organism/update/', function($organismId) {
     $controler->put($organismId);
 });
 
-$router->post('/(\d+)/organism/delete', function($organismId) { 
-
+$router->post('/(\d+)/organism/delete', function($organismId) {
     $loginGuardControler = new LoginGuardControler();
     $loginGuardControler->preventAccessIfNotLoggedIn();
 
@@ -196,17 +171,14 @@ $router->post('/(\d+)/organism/delete', function($organismId) {
     $controler->delete($organismId);
 });
 
-
 // MEMBERSHIPS
 $router->get('/(\d+)/organisms/droits', function($organismId) {
-
     $loginGuardControler = new LoginGuardControler();
-    $loginGuardControler->preventAccessIfNotLoggedIn(); 
+    $loginGuardControler->preventAccessIfNotLoggedIn();
 
     $controler = new MembershipControler();
     $controler->getMembershipList($organismId);
 });
-
 
 // 404
 $router->set404(function() {
@@ -214,9 +186,5 @@ $router->set404(function() {
     include "Views/404ErrorView.php";
 });
 
-
 // Run it!
 $router->run();
-
-?>
-

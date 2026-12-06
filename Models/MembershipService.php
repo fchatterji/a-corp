@@ -1,21 +1,23 @@
 <?php
 
-class MembershipService {
+class MembershipService
+{
     /* Membership service
     */
 
-    var $connection;
+    public $connection;
 
-    public function __construct() {
-        
+    public function __construct()
+    {
         $this->connection = Connexion::init();
     }
 
-    public function createMembership($userId, $organismId, $role) {
+    public function createMembership($userId, $organismId, $role)
+    {
         /* create an membership */
-        
+
         $stmt = $this->connection->prepare("
-            INSERT INTO membership (id, userId, organismId, role) 
+            INSERT INTO membership (id, userId, organismId, role)
             VALUES (NULL, :userId, :organismId, :role)
         ");
 
@@ -26,23 +28,22 @@ class MembershipService {
 
     }
 
-    public function getMembershipListByOrganism($organismId) {
+    public function getMembershipListByOrganism($organismId)
+    {
         /* get memberships of an organism */
         $stmt = $this->connection->prepare("
             SELECT *
-            FROM membership 
-            WHERE organismId = :organismId 
+            FROM membership
+            WHERE organismId = :organismId
             ");
 
         $stmt->bindParam(':organismId', $organismId);
         $stmt->execute();
 
-        $stmt->setFetchMode(PDO::FETCH_ASSOC); 
+        $stmt->setFetchMode(PDO::FETCH_ASSOC);
         $result = $stmt->fetchall();
 
-        return $result; 
+        return $result;
 
     }
 }
-
-?>

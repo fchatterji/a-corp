@@ -2,14 +2,16 @@
 
 // TODO simplify reservation list by hour, controler does too much
 
-class ReservationControler {
+class ReservationControler
+{
     /* handle requests that concern reservations */
-    var $reservationService;
-    var $salleService;
-    var $possibleHoursService;
-    var $authService;
-    
-    public function __construct() {
+    public $reservationService;
+    public $salleService;
+    public $possibleHoursService;
+    public $authService;
+
+    public function __construct()
+    {
         $this->reservationService = new ReservationService();
         $this->salleService = new SalleService();
         $this->possibleHoursService = new PossibleHoursService();
@@ -17,7 +19,8 @@ class ReservationControler {
         $this->settingService = new SettingService();
     }
 
-    public function getReservationList($organismId, $day) {
+    public function getReservationList($organismId, $day)
+    {
         /* displays a table of reservations, filtered by day */
 
         // get possible hours from possible hours service
@@ -47,7 +50,8 @@ class ReservationControler {
         include("Views/ReservationListView.php");
     }
 
-    public function post($organismId) {
+    public function post($organismId)
+    {
         /* create a reservation and redirect */
         $array = $this->reservationService->createReservation($organismId);
 
@@ -55,14 +59,15 @@ class ReservationControler {
             $_SESSION["reservationErrorMessage"] = $array["message"];
             $day = date("Y-m-d");
         } else {
-            $day = $_POST['day'];            
+            $day = $_POST['day'];
         }
 
         header("Location: /{$organismId}/reservations/".$day);
-        exit(); 
+        exit();
     }
 
-    public function put($organismId, $reservationId) {
+    public function put($organismId, $reservationId)
+    {
         /* update a reservation and redirect */
         $array = $this->reservationService->updateReservation($organismId, $reservationId);
 
@@ -70,21 +75,20 @@ class ReservationControler {
             $_SESSION["reservationErrorMessage"] = $array["message"];
             $day = date("Y-m-d");
         } else {
-            $day = $_POST['day'];            
+            $day = $_POST['day'];
         }
 
         header("Location: /{$organismId}/reservations/{$day}");
-        exit();	
+        exit();
     }
 
-    public function delete($organismId, $reservationId) {
+    public function delete($organismId, $reservationId)
+    {
         /* delete a reservation and redirect */
         $this->reservationService->deleteReservation($organismId, $reservationId);
 
         $day = $_POST['day'];
         header("Location: /{$organismId}/reservations/{$day}");
-        exit();	
+        exit();
     }
 }
-?>
-
