@@ -1,5 +1,13 @@
 <?php
 
+// serve static assets directly when running under `php -S`
+if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) {
+    return false;
+}
+
+// application code lives one level above the web root
+chdir(dirname(__DIR__));
+
 // start a session
 session_start();
 
