@@ -21,19 +21,3 @@ class Connexion {
         }
     }
 }
-
-
-
-/*
-for remote:
-            $host = "localhost";
-            $user = "***REMOVED***";
-            $pass = "***REMOVED***";
-            $base = "id463720_acorp";
-
-for local:
-            $host = "localhost";
-            $user = "root";
-            $pass = "";
-            $base = "id463720_acorp";
-*/
