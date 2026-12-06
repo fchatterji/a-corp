@@ -5,7 +5,7 @@
 <div class="row">
     <?php if (isset($_SESSION['reservationErrorMessage'])): ?>
         <p class="alert alert-danger">
-        <?php echo $_SESSION['reservationErrorMessage']; ?>
+        <?= e($_SESSION['reservationErrorMessage']) ?>
         <?php unset($_SESSION['reservationErrorMessage']); ?>
         </p>
     <?php endif ?>
@@ -13,7 +13,7 @@
 
     <?php if (isset($_SESSION['loginSuccessMessage'])): ?>
         <p class="alert alert-success">
-        <?php echo $_SESSION['loginSuccessMessage']; ?>
+        <?= e($_SESSION['loginSuccessMessage']) ?>
         <?php unset($_SESSION['loginSuccessMessage']); ?>
         </p>
     <?php endif ?>
@@ -21,16 +21,16 @@
 
 
 <!-- date picker -->
-<div class="row"> 
+<div class="row">
     <div class="col-md-12 text-center datePickerControls">
-        <a class="btn btn-default btn-lg" 
-        href="/<?php echo $organismId ?>/reservations/<?php echo $previousDay ?>">
+        <a class="btn btn-default btn-lg"
+        href="/<?= e($organismId) ?>/reservations/<?= e($previousDay) ?>">
             <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
-        </a> 
-        
+        </a>
+
         <input data-toggle="datepicker" id="datepicker" class="btn btn-default btn-lg">
-        
-        <a class="btn btn-default btn-lg" href="/<?php echo $organismId ?>/reservations/<?php echo $nextDay ?>">
+
+        <a class="btn btn-default btn-lg" href="/<?= e($organismId) ?>/reservations/<?= e($nextDay) ?>">
             <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
         </a>
     </div>
@@ -47,37 +47,36 @@
             <thead>
                 <tr class="info">
                     <th class="hoursHeading firstCellOfReservationTable">heure</th>
-                    <?php foreach($salleList as $salle):?>
+                    <?php foreach ($salleList as $salle): ?>
                         <th class="text-center">
-                            <?php echo $salle['name']?>
+                            <?= e($salle['name']) ?>
                         </th>
                     <?php endforeach; ?>
                 </tr>
             </thead>
 
             <tbody>
-                <?php foreach($possibleHoursList as $key => $hour): ?>
+                <?php foreach ($possibleHoursList as $hour): ?>
                 <tr>
 
                     <td>
-                        <span class="hours"><?php echo $hour["hour"]; ?></span>
+                        <span class="hours"><?= e($hour['hour']) ?></span>
                     </td>
 
-                    <?php foreach($salleList as $salle): ?>
-                    <td class=" tableContent <?php echo "td".$salle['id']; ?>">
-                        <a 
-                            href="#" 
-                            data-toggle="modal" 
+                    <?php foreach ($salleList as $salle): ?>
+                    <td class=" tableContent td<?= e($salle['id']) ?>">
+                        <a
+                            href="#"
+                            data-toggle="modal"
                             data-target="#createReservationModal"
-                            data-starthour="<?php echo $hour["hour"]; ?>"
-                            data-endhour="<?php echo $hour["hour"]; ?>"
-                            data-currentsalleid="<?php echo $salle['id'];?>"
-                            data-currentsalleplaces ="<?php echo $salle['places'];?>"
-                            data-day="<?php echo $day;?>"
-                            data-userid="<?php echo $userId;?>"
+                            data-starthour="<?= e($hour['hour']) ?>"
+                            data-endhour="<?= e($hour['hour']) ?>"
+                            data-currentsalleid="<?= e($salle['id']) ?>"
+                            data-currentsalleplaces ="<?= e($salle['places']) ?>"
+                            data-day="<?= e($day) ?>"
                         >
                             <span class="hiddenLink">link</span>
-                        </a>          
+                        </a>
                     </td>
 
                     <?php endforeach; ?>
@@ -90,7 +89,7 @@
         <!-- reservation layer -->
         <div class="reservationContainer">
 
-        <?php foreach($reservations as $key => $reservation): ?>
+        <?php foreach ($reservations as $reservation): ?>
 
             <!-- calculate the coordinates to position the reservation -->
             <?php
@@ -100,48 +99,47 @@
             ?>
 
             <!-- if the reservation was created by the current user, link to modify Reservation modal -->
-            <?php if ($reservation['userId'] === $userId): ?>
-                <div class="reservation text-center well well-success" id="<?php echo $reservation['id']; ?>">
-                
-                    <a 
-                    href="#" 
-                    data-toggle="modal" 
+            <?php if ((int) $reservation['userId'] === $userId): ?>
+                <div class="reservation text-center well well-success" id="<?= e($reservation['id']) ?>">
+
+                    <a
+                    href="#"
+                    data-toggle="modal"
                     data-target="#updateReservationModal"
-                    data-starthourid="<?php echo $reservation['startHourId'];?>"
-                    data-endhourid="<?php echo $reservation['endHourId'];?>"
-                    data-currentsalleid="<?php echo $reservation['salleId'];?>"
-                    data-currentsalleplaces ="<?php echo $reservation['places'];?>"
-                    data-day="<?php echo $day;?>"
-                    data-userid="<?php echo $userId;?>"
-                    data-numguests="<?php echo $reservation['numGuests'];?>"
-                    data-reservationid="<?php echo $reservation['id'];?>"
-                    data-organismid ="<?php echo $organismId;?>"
-                    data-title="<?php echo $reservation['title'];?>"
+                    data-starthourid="<?= e($reservation['startHourId']) ?>"
+                    data-endhourid="<?= e($reservation['endHourId']) ?>"
+                    data-currentsalleid="<?= e($reservation['salleId']) ?>"
+                    data-currentsalleplaces ="<?= e($reservation['places']) ?>"
+                    data-day="<?= e($day) ?>"
+                    data-numguests="<?= e($reservation['numGuests']) ?>"
+                    data-reservationid="<?= e($reservation['id']) ?>"
+                    data-organismid ="<?= e($organismId) ?>"
+                    data-title="<?= e($reservation['title']) ?>"
                     >
-                        <?php echo $reservation['title'] ?>
+                        <?= e($reservation['title']) ?>
                     </a>
-                
+
                 </div>
 
 
             <!-- if the reservation exists but wasn't created by the current user, modal to alert the user -->
-            <?php elseif ($reservation['userId'] !== $userId): ?>
-                <div class="reservation text-center well well-warning" id="<?php echo $reservation['id']; ?>">
-                    <a 
-                    href="#" 
-                    data-toggle="modal" 
+            <?php else: ?>
+                <div class="reservation text-center well well-warning" id="<?= e($reservation['id']) ?>">
+                    <a
+                    href="#"
+                    data-toggle="modal"
                     data-target="#alertNotCorrectUserModal"
                     >
-                        <?php echo $reservation['title'] ?>
+                        <?= e($reservation['title']) ?>
                     </a>
                 </div>
-            
+
             <?php endif; ?>
 
 
             <script type="text/javascript">
-                // code here uses the coordinates calculated in php to position the reservation in the table 
-                var reservation = (<?php echo json_encode($reservation); ?>);
+                // code here uses the coordinates calculated in php to position the reservation in the table
+                var reservation = (<?= json_encode($reservation, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
 
                 var tdClass = ".td" + reservation['salleId'];
 
@@ -172,7 +170,7 @@
 
 <!-- position reservations layer -->
 <script type="text/javascript">
-    
+
 $( ".reservationContainer" ).position({
   my: "left top",
   at: "right bottom",
@@ -189,7 +187,7 @@ $( ".reservationContainer" ).position({
     $('[data-toggle="datepicker"]').datepicker({
         autoPick: 'true',
         format: 'yyyy-mm-dd',
-        date: '<?php echo $day ?>',
+        date: '<?= e($day) ?>',
         weekStart: '1',
         filter: function(date) {
             if (date.getDay() === 0 || date.getDay() === 6) {
@@ -197,10 +195,10 @@ $( ".reservationContainer" ).position({
             }
         }
     });
-    
+
     $("#datepicker").change(function() {
         var day = $('#datepicker').val();
-        window.location.href = "/reservations/" + day;
+        window.location.href = "/<?= e($organismId) ?>/reservations/" + day;
     });
 
 </script>
@@ -217,4 +215,3 @@ $( ".reservationContainer" ).position({
 </script>
 
 <?php include "Partials/footer.php"; ?>
-

@@ -9,25 +9,27 @@
         <div class="col-sm-6 col-md-4">
             <div class="thumbnail">
                 <div class="caption">
-                    <h3><?php echo $salle['name'] ?></h3>
+                    <h3><?= e($salle['name']) ?></h3>
                     <p>
-                        Adresse: <?php echo $salle['adress'] ?>
+                        Adresse: <?= e($salle['adress']) ?>
                     </p>
                     <p>
-                        <?php echo $salle['places'] ?> places
+                        <?= e($salle['places']) ?> places
                     </p>
 
-                    <img src="<?php echo $salle['image'] ?>" alt="" style="width:304px;height:228px;">
+                    <?php if ($salle['image'] !== ''): ?>
+                        <img src="<?= e($salle['image']) ?>" alt="" style="width:304px;height:228px;">
+                    <?php endif; ?>
 
                     <br><br>
 
                     <p>
                         <!-- Button trigger delete modal -->
-                        <button class="btn btn-default" data-toggle="modal" data-target="#deleteSalleModal<?php echo $salle['id']?>">
+                        <button class="btn btn-default" data-toggle="modal" data-target="#deleteSalleModal<?= e($salle['id']) ?>">
                             Supprimer
                         </button>
                         <!-- Button trigger update modal -->
-                        <button class="btn btn-primary" data-toggle="modal" data-target="#updateSalleModal<?php echo $salle['id']?>">
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#updateSalleModal<?= e($salle['id']) ?>">
                             Modifier
                         </button>
                     </p>
@@ -38,7 +40,7 @@
 
 
         <!-- Update modal -->
-        <div class="modal fade" id="updateSalleModal<?php echo $salle['id']?>" tabindex="-1">
+        <div class="modal fade" id="updateSalleModal<?= e($salle['id']) ?>" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <!-- Modal Header -->
@@ -55,26 +57,26 @@
                     <!-- Modal Body -->
                     <div class="modal-body">
 
-                        <form action="<?php echo "/{$organismId}/salle/update/".htmlspecialchars($salle['id']) ?>" method="post">
+                        <form action="/<?= e($organismId) ?>/salle/update/<?= e($salle['id']) ?>" method="post">
 
                             <div class="form-group">
                                 <label for="name">Nom</label>
-                                <input type="text" required name="name" id="name" class="form-control" value="<?php echo htmlspecialchars($salle['name']); ?>">
+                                <input type="text" required name="name" id="name" class="form-control" value="<?= e($salle['name']) ?>">
                             </div>
 
                             <div class="form-group">
                                 <label for="places">Nombre de places</label>
-                                <input type="number" required name="places" id="places" class="form-control" value="<?php echo htmlspecialchars($salle['places']); ?>">
+                                <input type="number" required name="places" id="places" class="form-control" value="<?= e($salle['places']) ?>">
                             </div>
 
                             <div class="form-group">
                                 <label for="name">Adresse</label>
-                                <input type="text" name="adress" id="adress" class="form-control" value="<?php echo htmlspecialchars($salle['adress']); ?>">
+                                <input type="text" name="adress" id="adress" class="form-control" value="<?= e($salle['adress']) ?>">
                             </div>
 
                         <div class="form-group">
                             <label for="name">URL d'une image</label>
-                            <input type="text" name="image" id="image" value="<?php echo htmlspecialchars($salle['image']); ?>" class="form-control">
+                            <input type="text" name="image" id="image" value="<?= e($salle['image']) ?>" class="form-control">
                         </div>
 
                         <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
@@ -91,7 +93,7 @@
 
 
         <!-- Delete modal -->
-        <div class="modal fade" id="deleteSalleModal<?php echo $salle['id']?>" tabindex="-1">
+        <div class="modal fade" id="deleteSalleModal<?= e($salle['id']) ?>" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <!-- Modal Header -->
@@ -109,7 +111,7 @@
                     <div class="modal-body">
                         <p class="alert alert-danger">Attention, la suppression d'une salle entraîne la suppression des réservations liées à cette salle.</p>
 
-                        <form action="/<?php echo $organismId ?>/salle/delete/<?php echo $salle['id'] ?>" method="post">
+                        <form action="/<?= e($organismId) ?>/salle/delete/<?= e($salle['id']) ?>" method="post">
                             <button type="submit" class="btn btn-primary pull-right">Confirmer</button>
                         </form>
 
@@ -148,7 +150,7 @@
                 <!-- Modal Body -->
                 <div class="modal-body">
 
-                    <form action="/<?php echo $organismId ?>/salle/create" method="post" enctype="multipart/form-data">
+                    <form action="/<?= e($organismId) ?>/salle/create" method="post">
                         <div class="form-group">
                             <label for="name">Nom</label>
                             <input type="text" required name="name" id="name" placeholder="Nom" class="form-control">
@@ -180,4 +182,3 @@
 </div>
 
 <?php include "Partials/footer.php"; ?>
-

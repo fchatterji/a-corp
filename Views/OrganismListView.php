@@ -8,23 +8,25 @@
         <div class="col-sm-6 col-md-4">
             <div class="thumbnail">
                 <div class="caption">
-                    <h3><?php echo $organism['name'] ?></h3>
+                    <h3><?= e($organism['name']) ?></h3>
 
-                    <img src="<?php echo $organism['logo'] ?>" alt="" style="width:50px;height:50px;">
+                    <?php if ($organism['logo'] !== ''): ?>
+                        <img src="<?= e($organism['logo']) ?>" alt="" style="width:50px;height:50px;">
+                    <?php endif; ?>
 
-                    <p>Votre rôle: <?php echo $organism['role'] ?></p>
+                    <p>Votre rôle: <?= e($organism['role']) ?></p>
 
-                    <a href="/<?php echo $organism['id'] ?>/organisms/droits" class="btn btn-alert">Gérer les droits</a>
+                    <a href="/<?= e($organism['id']) ?>/organisms/droits" class="btn btn-alert">Gérer les droits</a>
 
-                    <a href="/<?php echo $organism['id'] ?>/reservations/<?php echo $day ?>" class="btn btn-alert">Accéder aux réservations</a>
+                    <a href="/<?= e($organism['id']) ?>/reservations/<?= e($day) ?>" class="btn btn-alert">Accéder aux réservations</a>
 
                     <p>
                         <!-- Button trigger delete modal -->
-                        <button class="btn btn-default" data-toggle="modal" data-target="#deleteOrganismModal<?php echo $organism['id']?>">
+                        <button class="btn btn-default" data-toggle="modal" data-target="#deleteOrganismModal<?= e($organism['id']) ?>">
                             Supprimer
                         </button>
                         <!-- Button trigger update modal -->
-                        <button class="btn btn-primary" data-toggle="modal" data-target="#updateOrganismModal<?php echo $organism['id']?>">
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#updateOrganismModal<?= e($organism['id']) ?>">
                             Modifier
                         </button>
                     </p>
@@ -35,7 +37,7 @@
 
 
         <!-- Update modal -->
-        <div class="modal fade" id="updateOrganismModal<?php echo $organism['id']?>" tabindex="-1">
+        <div class="modal fade" id="updateOrganismModal<?= e($organism['id']) ?>" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <!-- Modal Header -->
@@ -52,16 +54,16 @@
                     <!-- Modal Body -->
                     <div class="modal-body">
 
-                        <form action="/<?php echo $organismId ?>/organism/update" method="post">
+                        <form action="/<?= e($organism['id']) ?>/organism/update" method="post">
 
                             <div class="form-group">
-                                <label for="name">Nom</label>
-                                <input type="text" required name="name" id="name" class="form-control" value="<?php echo htmlspecialchars($organism['name']); ?>">
+                                <label for="name<?= e($organism['id']) ?>">Nom</label>
+                                <input type="text" required name="name" id="name<?= e($organism['id']) ?>" class="form-control" value="<?= e($organism['name']) ?>">
                             </div>
 
                             <div class="form-group">
-                                <label for="name">URL du logo de l'organisme</label>
-                                <input type="text" name="logo" id="logo" value="<?php echo htmlspecialchars($organism['logo']); ?>" class="form-control">
+                                <label for="logo<?= e($organism['id']) ?>">URL du logo de l'organisme</label>
+                                <input type="text" name="logo" id="logo<?= e($organism['id']) ?>" value="<?= e($organism['logo']) ?>" class="form-control">
                             </div>
 
                             <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
@@ -78,7 +80,7 @@
 
 
         <!-- Delete modal -->
-        <div class="modal fade" id="deleteOrganismModal<?php echo $organism['id']?>" tabindex="-1">
+        <div class="modal fade" id="deleteOrganismModal<?= e($organism['id']) ?>" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <!-- Modal Header -->
@@ -96,7 +98,7 @@
                     <div class="modal-body">
                         <p class="alert alert-danger">Attention, la suppression d'un groupe entraîne la suppression des réservations liées à ce groupe.</p>
 
-                        <form action="/<?php echo $organismId ?>/organism/delete" method="post">
+                        <form action="/<?= e($organism['id']) ?>/organism/delete" method="post">
                             <button type="submit" class="btn btn-primary pull-right">Confirmer</button>
                         </form>
 
@@ -135,14 +137,14 @@
                 <!-- Modal Body -->
                 <div class="modal-body">
 
-                    <form action="/<?php echo $organismId ?>/organism/create" method="post">
+                    <form action="/<?= e($organismId) ?>/organism/create" method="post">
                         <div class="form-group">
                             <label for="name">Nom</label>
                             <input type="text" required name="name" id="name" placeholder="Nom" class="form-control">
                         </div>
 
                         <div class="form-group">
-                            <label for="name">URL du logo de l'organisme:</label>
+                            <label for="logo">URL du logo de l'organisme:</label>
                             <input type="text" name="logo" id="logo" placeholder="Entrez l'URL de votre logo" class="form-control">
                         </div>
 
@@ -156,4 +158,3 @@
 </div>
 
 <?php include "Partials/footer.php"; ?>
-

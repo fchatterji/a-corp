@@ -17,7 +17,7 @@
 
             <!-- Modal body -->
             <div class="modal-body">
-                <form action="/<?php echo $organismId ?>/reservation/create" method="post" id="createReservationForm">
+                <form action="/<?= e($organismId) ?>/reservation/create" method="post" id="createReservationForm">
 
                     <div class="form-group">
                         <label for="title">Titre</label>
@@ -27,9 +27,9 @@
                     <div class="form-group">
                         <label for="salleId">Salle</label>
                         <select name="salleId" id="salleId" class="form-control">
-                            <?php foreach($salleList as $salle): ?>
-                                <option value="<?php echo $salle['id'] ?>" >
-                                    <?php echo $salle['name'] ?>
+                            <?php foreach ($salleList as $salle): ?>
+                                <option value="<?= e($salle['id']) ?>" >
+                                    <?= e($salle['name']) ?>
                                 </option>
                             <?php endforeach ?>
                         </select>
@@ -38,9 +38,9 @@
                     <div class="form-group">
                         <label for="startHour">Début</label>
                         <select name="startHourId" id="startHourId" class="form-control startHourSelect">
-                            <?php foreach($possibleHoursList as $hour): ?>
-                                <option value="<?php echo $hour['id'] ?>">
-                                    <?php echo $hour["hour"]; ?>
+                            <?php foreach ($possibleHoursList as $hour): ?>
+                                <option value="<?= e($hour['id']) ?>">
+                                    <?= e($hour['hour']) ?>
                                 </option>
                             <?php endforeach ?>
                         </select>
@@ -49,9 +49,9 @@
                     <div class="form-group">
                         <label for="endHourId">Fin</label>
                         <select name="endHourId" id="endHourId" class="form-control endHourSelect">
-                            <?php foreach($possibleHoursList as $hour): ?>
-                                <option value="<?php echo $hour['id'] ?>">
-                                    <?php echo $hour["hour"]; ?>
+                            <?php foreach ($possibleHoursList as $hour): ?>
+                                <option value="<?= e($hour['id']) ?>">
+                                    <?= e($hour['hour']) ?>
                                 </option>
                             <?php endforeach ?>
                         </select>
@@ -66,8 +66,6 @@
                         <label for="day">Jour</label>
                         <input type="text" name="day" id="day" class="form-control" required>
                     </div>
-
-                    <input type="hidden" name="userId" id="userId">
 
                     <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
 
@@ -87,29 +85,27 @@
         var link = $(event.relatedTarget); // Button that triggered the modal
 
         // Extract info from data-* attributes
-        var startHour = link.data('starthour'); 
-        var endHour = link.data('starthour'); 
+        var startHour = link.data('starthour');
+        var endHour = link.data('starthour');
         var currentSalleId = link.data('currentsalleid');
         var currentSallePlaces = link.data('currentsalleplaces');
-        var day = link.data('day'); 
-        var userId = link.data('userid') ;
+        var day = link.data('day');
 
         var modal = $(this);
 
         // add default values
         modal.find("#startHourId option").filter(function() {
-            return this.text == startHour; 
+            return this.text == startHour;
         }).attr('selected', true);
 
         modal.find("#endHourId option").filter(function() {
-            return this.text == endHour; 
+            return this.text == endHour;
         }).next().attr('selected', true);
 
         modal.find('#salleId').val(currentSalleId);
         modal.find('#day').val(day);
-        modal.find('#userId').val(userId);
 
-        modal.find('#numGuests').val(currentSallePlaces); 
+        modal.find('#numGuests').val(currentSallePlaces);
         modal.find('#numGuests').attr("max", currentSallePlaces);
     })
 
