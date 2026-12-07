@@ -61,7 +61,7 @@ CI (`.github/workflows/ci.yml`) runs `composer install`, lint and tests on PHP 8
 - PHPAuth 1.6 requires PHPMailer 6, and every PHPMailer release before 7.4 has open security advisories (December 2026). The app never sends e-mail (activation and reset mails are disabled in `AuthService`), so `composer.json` declares `replace: phpmailer/phpmailer` and PHPMailer is not installed. Do not enable PHPAuth e-mail features without revisiting this.
 - Apache: point the document root at `public/` (the `.htaccess` there rewrites to `index.php`).
 - No CSRF tokens: state-changing requests are POST and the session cookies are `SameSite=Lax`.
-- The 2017 `localhost.sql` dump (with real user data) and a hosting database password were removed from the tree in 2026 but remain in git history; that database and host no longer exist.
+- The 2017 `localhost.sql` dump (with real user data) and a hosting database password were removed from the tree and purged from git history in 2026; that database and host no longer exist.
 - What was broken when revived (2026):
   - `composer install` failed on PHP 8 (PHPAuth 1.1 / zxcvbn-php 0.2 require PHP 5/7); the committed SQL dump did not match the code (no organism/membership/setting tables).
   - PHP 8 fatals: `isValidDay()` passed `false` to `array_sum()`, login redirect used an undefined constant, lower-case class names broke autoloading on Linux.
